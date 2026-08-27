@@ -1,38 +1,41 @@
-import type { Unit } from '../types/weather';
+import type { Unit } from "../types/weather";
 
-interface UnitToggleProps {
-  unit: Unit;
-  onChange: (unit: Unit) => void;
+export interface UnitToggleProps {
+	unit: Unit;
+	onChange: (unit: Unit) => void;
 }
 
-/** Alternador de unidade Celsius/Fahrenheit, acessível por teclado. */
+const OPTIONS: { unit: Unit; label: string }[] = [
+	{ unit: "celsius", label: "°C" },
+	{ unit: "fahrenheit", label: "°F" },
+];
+
 export default function UnitToggle({ unit, onChange }: UnitToggleProps) {
-  return (
-    <div
-      role="group"
-      aria-label="Unidade de temperatura"
-      className="inline-flex rounded-lg border border-white/10 bg-white/5 p-1 backdrop-blur-md"
-    >
-      <button
-        type="button"
-        aria-pressed={unit === 'celsius'}
-        onClick={() => onChange('celsius')}
-        className={`rounded-md px-3 py-1 text-sm font-semibold transition ${
-          unit === 'celsius' ? 'bg-accent-500 text-white' : 'text-white/60 hover:text-white'
-        }`}
-      >
-        °C
-      </button>
-      <button
-        type="button"
-        aria-pressed={unit === 'fahrenheit'}
-        onClick={() => onChange('fahrenheit')}
-        className={`rounded-md px-3 py-1 text-sm font-semibold transition ${
-          unit === 'fahrenheit' ? 'bg-accent-500 text-white' : 'text-white/60 hover:text-white'
-        }`}
-      >
-        °F
-      </button>
-    </div>
-  );
+	return (
+		// biome-ignore lint/a11y/useSemanticElements: role="group" com aria-label é o padrão ARIA exigido para o toggle.
+		<div
+			role="group"
+			aria-label="Unidade de temperatura"
+			className="inline-flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1 backdrop-blur-md"
+		>
+			{OPTIONS.map((option) => {
+				const isActive = option.unit === unit;
+
+				return (
+					<button
+						key={option.unit}
+						type="button"
+						aria-label={`${isActive ? "Selecionado: " : "Selecionar "}${option.unit === "celsius" ? "Celsius" : "Fahrenheit"}`}
+						aria-pressed={isActive}
+						onClick={() => onChange(option.unit)}
+						className={`min-h-11 min-w-11 rounded-md px-3 py-2 font-medium text-white transition-colors focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900 focus-visible:outline-none ${
+							isActive ? "bg-accent-500/80" : "bg-transparent hover:bg-white/10"
+						}`}
+					>
+						{option.label}
+					</button>
+				);
+			})}
+		</div>
+	);
 }

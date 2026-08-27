@@ -1,28 +1,29 @@
-import type { Unit } from '../types/weather';
+import type { Unit } from "../types/weather";
 
-/** Converte uma temperatura em Celsius para Fahrenheit. */
-export function toFahrenheit(celsius: number): number {
-  return celsius * (9 / 5) + 32;
+/** O domínio permanece sempre em Celsius; a conversão é só para apresentação (RF05, RF06). */
+export function celsiusToFahrenheit(celsius: number): number {
+	return (celsius * 9) / 5 + 32;
 }
 
-/**
- * Converte um valor em Celsius para a unidade desejada, sem arredondar.
- * Mantém a função pura e testável.
- */
-export function convertTemperature(celsius: number, unit: Unit): number {
-  return unit === 'fahrenheit' ? toFahrenheit(celsius) : celsius;
+export function fahrenheitToCelsius(fahrenheit: number): number {
+	return ((fahrenheit - 32) * 5) / 9;
 }
 
-/**
- * Formata uma temperatura (armazenada em Celsius) para exibição na unidade
- * escolhida, arredondando para inteiro e adicionando o símbolo de grau.
- */
-export function formatTemperature(celsius: number, unit: Unit): string {
-  const value = Math.round(convertTemperature(celsius, unit));
-  return `${value}°`;
+export function roundTemperature(value: number): number {
+	return Math.round(value);
 }
 
-/** Rótulo curto da unidade atual (°C / °F). */
-export function unitLabel(unit: Unit): string {
-  return unit === 'fahrenheit' ? '°F' : '°C';
+/** Converte um valor em Celsius para a unidade de apresentação, já arredondado. */
+export function toDisplayTemperature(celsius: number, unit: Unit): number {
+	if (!Number.isFinite(celsius)) {
+		return 0;
+	}
+
+	const converted =
+		unit === "fahrenheit" ? celsiusToFahrenheit(celsius) : celsius;
+	return roundTemperature(converted);
+}
+
+export function unitSymbol(unit: Unit): string {
+	return unit === "fahrenheit" ? "°F" : "°C";
 }

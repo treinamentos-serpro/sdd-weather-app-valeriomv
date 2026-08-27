@@ -10,6 +10,9 @@ coverage/
 playwright-report/
 test-results/
 
+# TypeScript build info
+*.tsbuildinfo
+
 # Logs
 *.log
 npm-debug.log*

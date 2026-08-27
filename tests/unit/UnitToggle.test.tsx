@@ -1,51 +1,93 @@
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { describe, it, expect } from 'vitest';
-import { useState } from 'react';
-import UnitToggle from '../../src/components/UnitToggle';
-import CurrentWeather from '../../src/components/CurrentWeather';
-import type { City, CurrentWeather as CurrentWeatherType, Unit } from '../../src/types/weather';
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import CurrentWeather from "../../src/components/CurrentWeather";
+import UnitToggle from "../../src/components/UnitToggle";
+import type { Unit } from "../../src/types/weather";
 
-const city: City = {
-  id: 1,
-  name: 'Seattle',
-  country: 'Estados Unidos',
-  admin1: 'Washington',
-  latitude: 47.6,
-  longitude: -122.33,
-};
+describe("UnitToggle", () => {
+	it("marca a unidade ativa com aria-pressed", () => {
+		render(<UnitToggle unit="celsius" onChange={vi.fn()} />);
 
-const current: CurrentWeatherType = {
-  time: '2026-06-16T12:00',
-  temperature: 0, // 0°C => 32°F (fácil de verificar)
-  humidity: 80,
-  windSpeed: 10,
-  pressure: 1015,
-  precipitation: 0,
-  weatherCode: 3,
-};
+		expect(screen.getByRole("button", { name: /celsius/i })).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
+		expect(screen.getByRole("button", { name: /fahrenheit/i })).toHaveAttribute(
+			"aria-pressed",
+			"false",
+		);
+	});
 
-function Harness() {
-  const [unit, setUnit] = useState<Unit>('celsius');
-  return (
-    <>
-      <UnitToggle unit={unit} onChange={setUnit} />
-      <CurrentWeather city={city} current={current} unit={unit} />
-    </>
-  );
-}
+	it("expõe um grupo com nome acessível", () => {
+		render(<UnitToggle unit="celsius" onChange={vi.fn()} />);
 
-describe('UnitToggle + CurrentWeather', () => {
-  it('converte a temperatura ao alternar a unidade', async () => {
-    render(<Harness />);
-    expect(screen.getByText('0°')).toBeInTheDocument();
+		expect(
+			screen.getByRole("group", { name: /unidade de temperatura/i }),
+		).toBeInTheDocument();
+	});
 
-    await userEvent.click(screen.getByRole('button', { name: '°F' }));
-    expect(screen.getByText('32°')).toBeInTheDocument();
-  });
+	it("chama onChange com a unidade selecionada ao clicar", async () => {
+		const onChange = vi.fn();
+		const user = userEvent.setup();
+		render(<UnitToggle unit="celsius" onChange={onChange} />);
 
-  it('expõe os botões com estado pressionado acessível', () => {
-    render(<Harness />);
-    expect(screen.getByRole('button', { name: '°C' })).toHaveAttribute('aria-pressed', 'true');
-  });
+		await user.click(screen.getByRole("button", { name: /fahrenheit/i }));
+
+		expect(onChange).toHaveBeenCalledWith("fahrenheit");
+	});
+
+	it("funciona por teclado (Tab + Enter)", async () => {
+		const onChange = vi.fn();
+		const user = userEvent.setup();
+		render(<UnitToggle unit="celsius" onChange={onChange} />);
+
+		await user.tab();
+		await user.tab();
+		expect(screen.getByRole("button", { name: /fahrenheit/i })).toHaveFocus();
+
+		await user.keyboard("{Enter}");
+
+		expect(onChange).toHaveBeenCalledWith("fahrenheit");
+	});
+
+	it("atualiza o clima atual para Fahrenheit ao clicar em °F", async () => {
+		function WeatherWithUnitToggle() {
+			const [unit, setUnit] = useState<Unit>("celsius");
+
+			return (
+				<>
+					<UnitToggle unit={unit} onChange={setUnit} />
+					<CurrentWeather
+						city={{
+							id: 1,
+							name: "São Paulo",
+							country: "Brasil",
+							latitude: -23.55,
+							longitude: -46.63,
+						}}
+						current={{
+							time: "2026-08-26T10:00",
+							temperature: 0,
+							weatherCode: 0,
+							humidity: 70,
+							windSpeed: 5,
+							pressure: 1013,
+							precipitation: 0,
+						}}
+						unit={unit}
+					/>
+				</>
+			);
+		}
+
+		const user = userEvent.setup();
+		render(<WeatherWithUnitToggle />);
+
+		expect(screen.getByText("0°C")).toBeInTheDocument();
+		await user.click(screen.getByRole("button", { name: /fahrenheit/i }));
+
+		expect(screen.getByText("32°F")).toBeInTheDocument();
+	});
 });

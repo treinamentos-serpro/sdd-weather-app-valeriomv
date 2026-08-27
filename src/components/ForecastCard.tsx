@@ -1,28 +1,50 @@
-import type { ForecastDay, Unit } from '../types/weather';
-import { formatTemperature } from '../lib/temperature';
-import { getWeatherIcon, getWeatherLabel } from '../lib/weatherCodes';
-import { getDayLabel, getShortDate } from '../lib/format';
+import { formatDayLabel } from "../lib/format";
+import { toDisplayTemperature, unitSymbol } from "../lib/temperature";
+import { getWeatherDescription, getWeatherIcon } from "../lib/weatherCodes";
+import type { ForecastDay, Unit } from "../types/weather";
 
-interface ForecastCardProps {
-  day: ForecastDay;
-  index: number;
-  unit: Unit;
+export interface ForecastCardProps {
+	day: ForecastDay;
+	unit: Unit;
+	timezone?: string;
 }
 
-/** Card de um dia da previsão. */
-export default function ForecastCard({ day, index, unit }: ForecastCardProps) {
-  return (
-    <li className="flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-4 text-center backdrop-blur-md">
-      <p className="font-semibold">{getDayLabel(day.date, index)}</p>
-      <p className="text-xs text-white/50">{getShortDate(day.date)}</p>
-      <span aria-hidden="true" className="text-3xl" title={getWeatherLabel(day.weatherCode)}>
-        {getWeatherIcon(day.weatherCode)}
-      </span>
-      <p className="text-sm">
-        <span className="font-semibold">{formatTemperature(day.max, unit)}</span>{' '}
-        <span className="text-white/50">{formatTemperature(day.min, unit)}</span>
-      </p>
-      <p className="text-xs text-accent-400">💧 {day.precipitationProbability}%</p>
-    </li>
-  );
+export default function ForecastCard({
+	day,
+	unit,
+	timezone,
+}: ForecastCardProps) {
+	const label = formatDayLabel(day.date, timezone);
+	const description = getWeatherDescription(day.weatherCode);
+	const icon = getWeatherIcon(day.weatherCode);
+	const max = toDisplayTemperature(day.max, unit);
+	const min = toDisplayTemperature(day.min, unit);
+	const symbol = unitSymbol(unit);
+
+	return (
+		<article
+			aria-label={`Previsão para ${label}`}
+			className="flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-4 text-white backdrop-blur-md"
+		>
+			<p className="text-sm font-medium uppercase tracking-wide text-white/70">
+				{label}
+			</p>
+			<span aria-hidden="true" className="text-3xl leading-none">
+				{icon}
+			</span>
+			<p className="sr-only">{description}</p>
+			<p className="text-base font-semibold">
+				<span className="sr-only">Máxima </span>
+				{max}
+				{symbol}{" "}
+				<span className="font-normal text-white/60">
+					<span className="sr-only">mínima </span>/ {min}
+					{symbol}
+				</span>
+			</p>
+			<p className="text-xs text-white/60">
+				💧 {day.precipitationProbability}%
+			</p>
+		</article>
+	);
 }

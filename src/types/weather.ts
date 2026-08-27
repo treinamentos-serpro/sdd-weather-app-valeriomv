@@ -1,47 +1,39 @@
-/**
- * Contratos de domínio compartilhados do Weather App.
- *
- * Decisão de arquitetura: as temperaturas são sempre armazenadas em Celsius
- * internamente e convertidas apenas na camada de apresentação. Assim, a troca
- * de unidade (C/F) nunca dispara um novo request.
- */
+// Contratos de domínio do Weather App (RF02, RF04, RF05, RNF08).
 
-export type Unit = 'celsius' | 'fahrenheit';
+/** Unidade de apresentação da temperatura; o domínio permanece sempre em Celsius. */
+export type Unit = "celsius" | "fahrenheit";
 
-/** Resultado da API de geocoding (uma cidade). */
 export interface City {
-  id: number;
-  name: string;
-  country: string;
-  /** Estado/região, quando disponível (ajuda a desambiguar homônimos). */
-  admin1?: string;
-  latitude: number;
-  longitude: number;
+	id: number;
+	name: string;
+	country: string;
+	admin1?: string;
+	latitude: number;
+	longitude: number;
+	timezone?: string;
 }
 
-/** Condições atuais. Temperatura sempre em °C. */
 export interface CurrentWeather {
-  temperature: number;
-  weatherCode: number;
-  humidity: number;
-  windSpeed: number;
-  pressure: number;
-  precipitation: number;
-  time: string;
+	time: string;
+	temperature: number;
+	weatherCode: number;
+	humidity: number;
+	windSpeed: number;
+	pressure: number;
+	precipitation: number;
 }
 
-/** Um dia da previsão. Temperaturas sempre em °C. */
 export interface ForecastDay {
-  date: string;
-  min: number;
-  max: number;
-  weatherCode: number;
-  precipitationProbability: number;
+	date: string;
+	min: number;
+	max: number;
+	weatherCode: number;
+	precipitationProbability: number;
 }
 
-/** Agregado entregue à UI: cidade + clima atual + 5 dias de previsão. */
 export interface WeatherData {
-  city: City;
-  current: CurrentWeather;
-  forecast: ForecastDay[];
+	city: City;
+	current: CurrentWeather;
+	/** Deve conter exatamente 5 dias válidos (RF04, AC04.2). */
+	forecast: ForecastDay[];
 }
